@@ -1,0 +1,433 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Masters United</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Concept: sport-app gevoel. Blauwe kop met veldlijnen, een grote kaart voor de volgende wedstrijd die over de kop heen valt, daaronder afgeronde kaarten en een segmentschakelaar voor programma, stand en selectie. */
+:root{
+  --bg:#F3F5FB; --surface:#FFFFFF; --surface2:#E9EDF8; --ink:#0B1530; --muted:#59668A; --line:#DEE3F0;
+  --brand:#2F5BFF; --on-brand:#FFFFFF; --hero-a:#16277F; --hero-b:#2F5BFF; --ball:#FF6A3D;
+  --win:#0F8A55; --draw:#9A6A00; --loss:#D03F38; --shadow:0 12px 32px -14px rgba(11,21,48,.30);
+  --display:'Sora','Segoe UI',system-ui,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#080D1C; --surface:#10172C; --surface2:#19223F; --ink:#EEF2FF; --muted:#9BA8C9; --line:#232F52;
+  --brand:#7C97FF; --on-brand:#0A1030; --hero-a:#0E1A5A; --hero-b:#2748D8; --ball:#FF8059;
+  --win:#3DD598; --draw:#F2C14E; --loss:#FF7A74; --shadow:0 12px 32px -14px rgba(0,0,0,.6); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#080D1C; --surface:#10172C; --surface2:#19223F; --ink:#EEF2FF; --muted:#9BA8C9; --line:#232F52;
+  --brand:#7C97FF; --on-brand:#0A1030; --hero-a:#0E1A5A; --hero-b:#2748D8; --ball:#FF8059;
+  --win:#3DD598; --draw:#F2C14E; --loss:#FF7A74; --shadow:0 12px 32px -14px rgba(0,0,0,.6); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);padding-block:0 3rem}
+.wrap{max-width:62rem;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+.tn{font-variant-numeric:tabular-nums}
+a{color:var(--brand)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* kop */
+.hero{
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));
+  padding-top:calc(env(safe-area-inset-top,0px) + 1.5rem);
+  padding-bottom:6rem;color:#fff;
+  background:
+    linear-gradient(90deg,transparent calc(82% - 1px),rgba(255,255,255,.14) calc(82% - 1px) calc(82% + 1px),transparent calc(82% + 1px)),
+    radial-gradient(circle at 82% 100%,transparent 0 6.5rem,rgba(255,255,255,.14) 6.5rem calc(6.5rem + 2px),transparent calc(6.5rem + 2px)),
+    linear-gradient(140deg,var(--hero-a),var(--hero-b));
+}
+.brandrow{display:flex;align-items:center;gap:.75rem}
+.badge{width:2.75rem;height:2.75rem;border-radius:.9rem;background:var(--ball);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.05rem;letter-spacing:-.02em;flex:none}
+.league{font-size:.85rem;font-weight:500;opacity:.88;line-height:1.3}
+.hero h1{font-size:clamp(2.5rem,10vw,4.4rem);font-weight:800;letter-spacing:-.035em;margin-top:1.25rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.6rem;margin-top:1.5rem}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:1rem;padding:.7rem .9rem;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.stat small{display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+.stat b{display:block;font-family:var(--display);font-size:1.7rem;font-weight:700;line-height:1.15}
+.pills{display:flex;gap:.3rem;margin-top:.35rem}
+.pill{width:1.5rem;height:1.5rem;border-radius:.5rem;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:.75rem;color:#07210F}
+.pill.w{background:#4ADE9A}.pill.g{background:#F6CF63}.pill.v{background:#FF8D88}
+
+/* volgende wedstrijd */
+.next{position:relative;margin-top:-4rem;background:var(--surface);border-radius:1.5rem;box-shadow:var(--shadow);padding:1.25rem;border:1px solid var(--line)}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.2rem .6rem;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.tag.hot{background:var(--brand);color:var(--on-brand)}
+.nx-head{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:.75rem;align-items:center;margin-top:1rem}
+.vs .tm{font-family:var(--display);font-weight:700;font-size:clamp(1.1rem,4.2vw,1.6rem);overflow-wrap:anywhere;min-width:0}
+.vs .tm.us{color:var(--brand)}
+.vs .tm:last-child{text-align:right}
+.vs .x{font-size:.8rem;font-weight:600;color:var(--muted);background:var(--surface2);border-radius:999px;padding:.25rem .6rem}
+.nx-foot{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:center;justify-content:space-between;margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--line)}
+.nx-meta{min-width:0;font-size:.95rem}
+.nx-meta b{font-weight:600}
+.nx-meta span{display:block;color:var(--muted);overflow-wrap:anywhere}
+.count{display:flex;gap:.5rem}
+.count div{background:var(--surface2);border-radius:.8rem;min-width:3.6rem;padding:.4rem .5rem;text-align:center}
+.count b{display:block;font-family:var(--display);font-size:1.4rem;line-height:1.1}
+.count small{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.route{font-size:.85rem;font-weight:600;text-decoration:none;display:inline-block;margin-top:.15rem}
+.route:hover{text-decoration:underline}
+
+.season{margin-top:1.25rem;display:grid;gap:.4rem}
+.season .l{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+.bar{height:.5rem;border-radius:999px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--hero-b),var(--ball))}
+
+/* schakelaar */
+.seg{display:flex;gap:.25rem;background:var(--surface2);padding:.3rem;border-radius:999px;width:fit-content;max-width:100%;overflow-x:auto;margin-top:1.75rem}
+.seg button{font:600 .95rem var(--body);background:none;border:0;color:var(--muted);padding:.5rem 1.1rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+.seg button[aria-selected="true"],.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(11,21,48,.18)}
+.seg.small{margin-top:0;margin-bottom:1rem}
+.seg.small button{padding:.35rem .9rem;font-size:.85rem}
+section.panel{padding-top:1.25rem}
+
+/* wedstrijden */
+.month{font:700 .8rem var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:1.4rem 0 .6rem}
+.month:first-child{margin-top:0}
+.matches{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.m{background:var(--surface);border:1px solid var(--line);border-radius:1.1rem;padding:.8rem;display:grid;grid-template-columns:3.4rem minmax(0,1fr) auto;gap:.9rem;align-items:center}
+.m.nextup{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.dd{background:var(--surface2);border-radius:.8rem;text-align:center;padding:.35rem 0;line-height:1.1}
+.dd b{display:block;font-family:var(--display);font-size:1.3rem}
+.dd small{font-size:.7rem;font-weight:600;text-transform:uppercase;color:var(--muted)}
+.tms{min-width:0}
+.tms div{overflow-wrap:anywhere}
+.tms .us{font-weight:600}
+.tms .hall{color:var(--muted);font-size:.8rem;margin-top:.15rem}
+.rt{text-align:right}
+.rt .sc{font-family:var(--display);font-weight:700;font-size:1.5rem;line-height:1.1;white-space:nowrap}
+.rt .tm2{font-family:var(--display);font-weight:700;font-size:1.2rem;color:var(--ink)}
+.res{display:inline-block;margin-top:.2rem;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .5rem;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface))}
+.res.w{--c:var(--win)}.res.g{--c:var(--draw)}.res.v{--c:var(--loss)}.res.h{--c:var(--muted)}
+
+/* stand */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:1.1rem;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:34rem}
+th,td{padding:.65rem .55rem;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface)}
+th{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+th:nth-child(1),td:nth-child(1){text-align:center;width:2.6rem;position:sticky;left:0;z-index:1}
+th:nth-child(2),td:nth-child(2){text-align:left;width:100%;position:sticky;left:2.6rem;z-index:1}
+tr:last-child td{border-bottom:0}
+tr.us td{background:color-mix(in srgb,var(--brand) 11%,var(--surface));font-weight:600}
+td.pts{font-family:var(--display);font-size:1.1rem;font-weight:700}
+.legend{font-size:.8rem;color:var(--muted);margin:.8rem 0 0}
+
+/* selectie */
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:1.1rem;padding:2rem 1.25rem;text-align:center;color:var(--muted)}
+.empty b{display:block;font-family:var(--display);font-size:1.2rem;color:var(--ink);margin-bottom:.25rem}
+.squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.6rem}
+.p{background:var(--surface);border:1px solid var(--line);border-radius:1.1rem;padding:.9rem;display:grid;gap:.15rem}
+.p .n{font-family:var(--display);font-size:2.1rem;font-weight:800;color:var(--brand);line-height:1}
+.p .nm{font-weight:600;overflow-wrap:anywhere}
+.p .ps{color:var(--muted);font-size:.85rem}
+.p .st{display:flex;gap:.9rem;margin-top:.4rem;font-size:.85rem;color:var(--muted)}
+.p .st b{color:var(--ink);font-family:var(--display);font-size:1.15rem}
+h3.sub{font-size:1.2rem;margin:1.75rem 0 .6rem}
+
+footer{margin-top:2.5rem;color:var(--muted);font-size:.85rem;display:grid;gap:.2rem}
+@media (max-width:30rem){
+  .m{grid-template-columns:3rem minmax(0,1fr) auto;gap:.7rem}
+  .count div{min-width:3.1rem}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="badge" aria-hidden="true">MU</div>
+      <div class="league">LSV Zaalvoetbal<br>2e klasse Regio Brussel · 2026–2027</div>
+    </div>
+    <h1>Masters United</h1>
+    <div class="stats">
+      <div class="stat"><small>Plaats</small><b class="tn" id="s-pos">–</b></div>
+      <div class="stat"><small>Punten</small><b class="tn" id="s-pts">–</b></div>
+      <div class="stat"><small>Doelsaldo</small><b class="tn" id="s-ds">–</b></div>
+      <div class="stat"><small>Laatste 5</small><div class="pills" id="s-form" aria-label="Laatste vijf resultaten"></div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="next" id="next"></div>
+  <div class="season" id="season"></div>
+
+  <div class="seg" role="tablist" aria-label="Onderdelen" id="tabs">
+    <button role="tab" id="t-programma" aria-controls="programma" aria-selected="true" data-tab="programma">Programma</button>
+    <button role="tab" id="t-stand" aria-controls="stand" aria-selected="false" data-tab="stand">Stand</button>
+    <button role="tab" id="t-selectie" aria-controls="selectie" aria-selected="false" data-tab="selectie">Selectie</button>
+  </div>
+
+  <section class="panel" id="programma" role="tabpanel" aria-labelledby="t-programma">
+    <div class="seg small" id="filters">
+      <button data-f="alle" aria-pressed="true">Alles</button>
+      <button data-f="komend" aria-pressed="false">Komend</button>
+      <button data-f="gespeeld" aria-pressed="false">Gespeeld</button>
+    </div>
+    <div id="matches"></div>
+  </section>
+
+  <section class="panel" id="stand" role="tabpanel" aria-labelledby="t-stand" hidden>
+    <div class="scroll"><table id="table"></table></div>
+    <p class="legend">GS gespeeld · W winst · G gelijk · V verlies · DS doelsaldo · Ptn punten. Een winst telt voor 3 punten, een gelijkspel voor 1.</p>
+  </section>
+
+  <section class="panel" id="selectie" role="tabpanel" aria-labelledby="t-selectie" hidden>
+    <div class="squad" id="squad"></div>
+    <h3 class="sub" id="sc-h">Topscorers</h3>
+    <div class="scroll" id="sc-w"><table id="scorers" style="min-width:0"></table></div>
+  </section>
+
+  <footer>
+    <div>Masters United · 2e klasse Regio Brussel, LSV zaalvoetbal</div>
+    <div>Gegevens van <a href="https://www.lzvcup.be/results/2/21/2" target="_blank" rel="noopener">de competitiepagina</a> en <a href="https://www.lzvcup.be/teams/detail/2384" target="_blank" rel="noopener">de teampagina</a>, stand na 5 december 2026.</div>
+  </footer>
+</main>
+
+<script>
+/* ---- Pas hier de gegevens aan ---- */
+var US = "Masters United";
+var MATCHES = [
+  {d:"2026-09-26", t:"18:00", home:"Masters United", away:"FC Pilar", hs:12, as:4, hall:"Campus Spoor West Anderlecht"},
+  {d:"2026-10-10", t:"18:00", home:"FC Sancho Panna", away:"Masters United", hs:8, as:8, hall:"Campus Spoor West Anderlecht"},
+  {d:"2026-10-17", t:"18:00", home:"Masters United", away:"Futzalm", hs:9, as:6, hall:"Campus Spoor West Anderlecht"},
+  {d:"2026-10-24", t:"18:00", home:"Masters United", away:"Sergio Quisflater", hs:5, as:0, hall:"Campus Spoor West Anderlecht"},
+  {d:"2026-10-31", t:"18:00", home:"Masters United", away:"FC Via Via", hs:4, as:14, hall:"Campus Spoor West Anderlecht"},
+  {d:"2026-11-14", t:"18:00", home:"Masters United", away:"Les Diables D'Alcool", hs:11, as:3, hall:"Campus Spoor West Anderlecht"},
+  {d:"2026-11-24", t:"21:00", home:"FC Pilar", away:"Masters United", hs:11, as:8, hall:"Tribun Elsene"},
+  {d:"2026-11-28", t:"18:00", home:"Les Diables D'Alcool", away:"Masters United", hs:2, as:20, hall:"Campus Spoor West Anderlecht"},
+  {d:"2026-12-05", t:"18:00", home:"Masters United", away:"The Big Legoalski", hs:10, as:7, hall:"Campus Spoor West Anderlecht"},
+  {d:"2026-12-10", t:"21:30", home:"The Blue Balls", away:"Masters United", hs:null, as:null, hall:"St-Michel Sint-Jans-Molenbeek"},
+  {d:"2026-12-19", t:"18:00", home:"Masters United", away:"Les Pêcheurs", hs:null, as:null, hall:"Campus Spoor West Anderlecht"},
+  {d:"2027-01-03", t:"20:00", home:"FC Via Via", away:"Masters United", hs:null, as:null, hall:"Campus Spoor West Anderlecht"},
+  {d:"2027-01-28", t:"21:00", home:"Sporting Gorix", away:"Masters United", hs:null, as:null, hall:"B.Sports St-Agatha-Berchem"},
+  {d:"2027-02-10", t:"19:00", home:"Futzalm", away:"Masters United", hs:null, as:null, hall:"Odisee Campus Parnas Dilbeek"},
+  {d:"2027-02-16", t:"22:00", home:"Black Eagles", away:"Masters United", hs:null, as:null, hall:"B.Sports St-Agatha-Berchem"},
+  {d:"2027-02-27", t:"18:00", home:"Masters United", away:"FC Sancho Panna", hs:null, as:null, hall:"Campus Spoor West Anderlecht"},
+  {d:"2027-03-06", t:"18:00", home:"Masters United", away:"Black Eagles", hs:null, as:null, hall:"Campus Spoor West Anderlecht"},
+  {d:"2027-03-13", t:"18:00", home:"Masters United", away:"The Blue Balls", hs:null, as:null, hall:"Campus Spoor West Anderlecht"},
+  {d:"2027-03-18", t:"20:00", home:"The Big Legoalski", away:"Masters United", hs:null, as:null, hall:"Muhammad Ali St-Jans-Molenbeek"},
+  {d:"2027-03-27", t:"18:00", home:"Masters United", away:"Sporting Gorix", hs:null, as:null, hall:"Campus Spoor West Anderlecht"},
+  {d:"2027-04-14", t:"21:00", home:"Les Pêcheurs", away:"Masters United", hs:null, as:null, hall:"Forêts de soignes H1 Oudergem"},
+  {d:"2027-04-30", t:"20:00", home:"Sergio Quisflater", away:"Masters United", hs:null, as:null, hall:"VUB Parketzaal L123 Oudergem"}
+];
+/* stand: [ploeg, gespeeld, winst, gelijk, verlies, doelpunten voor, doelpunten tegen] */
+var STAND = [
+  ["Masters United",9,6,1,2,87,55],["FC Sancho Panna",7,4,1,2,51,45],["FC Via Via",7,4,0,3,66,30],
+  ["Les Pêcheurs",5,4,0,1,35,16],["The Big Legoalski",8,3,2,3,75,51],["Black Eagles",6,3,2,1,36,32],
+  ["Sergio Quisflater",5,3,1,1,37,27],["Futzalm",9,3,1,5,50,50],["The Blue Balls",6,3,0,3,74,39],
+  ["FC Pilar",8,1,2,5,48,92],["Sporting Gorix",0,0,0,0,0,0],["Les Diables D'Alcool",8,0,0,8,13,135]
+];
+/* spelers: nr, naam, gespeelde wedstrijden (m), goals (g), assists (a) */
+var PLAYERS = [
+  {nr:1,  name:"Dago De cleen",       m:5, g:2,  a:2},
+  {nr:3,  name:"Eppo Ponseele",       m:5, g:3,  a:7},
+  {nr:4,  name:"Jeff Brown",          m:6, g:12, a:10},
+  {nr:5,  name:"Emil Vansteenwegen",  m:8, g:6,  a:10},
+  {nr:6,  name:"Vasco Debruyckere",   m:4, g:0,  a:4},
+  {nr:7,  name:"Mathieu Shirokov",    m:0, g:0,  a:0},
+  {nr:8,  name:"Briek Neuckermans",   m:4, g:2,  a:7},
+  {nr:9,  name:"Tom Stoop",           m:7, g:13, a:8},
+  {nr:10, name:"Salim El Achak",      m:0, g:0,  a:0},
+  {nr:11, name:"Achille Quintard",    m:8, g:5,  a:9},
+  {nr:12, name:"Julen Van Kerkhoven", m:7, g:33, a:8},
+  {nr:22, name:"Viktor Vackier",      m:0, g:0,  a:0},
+  {nr:67, name:"Otto Temmerman",      m:7, g:1,  a:3},
+  {nr:69, name:"Egon Lenaerts",       m:3, g:0,  a:5}
+];
+/* ---- einde gegevens ---- */
+
+var MONTHS=["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+var MS=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+var DAYS=["zo","ma","di","wo","do","vr","za"];
+var DAYS_L=["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"];
+function dt(m){var p=m.d.split("-"),h=m.t.split(":");return new Date(+p[0],+p[1]-1,+p[2],+h[0],+h[1])}
+function played(m){return m.hs!==null&&m.as!==null}
+function result(m){
+  var us=m.home===US?m.hs:m.as, them=m.home===US?m.as:m.hs;
+  return us>them?"w":us<them?"v":"g";
+}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function sgn(n){return (n>0?"+":"")+n}
+
+var all=MATCHES.slice().sort(function(a,b){return dt(a)-dt(b)});
+var done=all.filter(played), upcoming=all.filter(function(m){return !played(m)});
+
+var rows=STAND.map(function(r){
+  return {name:r[0],gs:r[1],w:r[2],g:r[3],v:r[4],dv:r[5],dt:r[6],ds:r[5]-r[6],pts:r[2]*3+r[3]};
+});
+rows.sort(function(a,b){return b.pts-a.pts||b.ds-a.ds||b.dv-a.dv});
+
+/* kop */
+(function(){
+  var me=null,pos="–";
+  rows.forEach(function(r,i){if(r.name===US){me=r;pos=(i+1)+"e"}});
+  document.getElementById("s-pos").textContent=pos;
+  document.getElementById("s-pts").textContent=me?me.pts:"–";
+  document.getElementById("s-ds").textContent=me?sgn(me.ds):"–";
+  var f=document.getElementById("s-form");
+  done.slice(-5).forEach(function(m){
+    var r=result(m);f.appendChild(el("span","pill "+r,r==="w"?"W":r==="g"?"G":"V"));
+  });
+})();
+
+/* volgende wedstrijd */
+(function(){
+  var box=document.getElementById("next");
+  var n=upcoming[0];
+  if(!n){box.appendChild(el("h2","","Het seizoen zit erop"));return}
+  var D=dt(n),home=n.home===US;
+  var head=el("div","nx-head");
+  head.appendChild(el("span","tag hot","Volgende wedstrijd"));
+  head.appendChild(el("span","tag",home?"Thuis":"Uit"));
+  box.appendChild(head);
+  var vs=el("div","vs");
+  vs.appendChild(el("div","tm"+(n.home===US?" us":""),n.home));
+  vs.appendChild(el("div","x","vs"));
+  vs.appendChild(el("div","tm"+(n.away===US?" us":""),n.away));
+  box.appendChild(vs);
+  var foot=el("div","nx-foot");
+  var meta=el("div","nx-meta");
+  var b=el("b","tn",DAYS_L[D.getDay()]+" "+D.getDate()+" "+MONTHS[D.getMonth()]+" om "+n.t);
+  meta.appendChild(b);
+  meta.appendChild(el("span","",n.hall));
+  var a=el("a","route","Route in Google Maps");
+  a.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n.hall+", Brussel");
+  a.target="_blank";a.rel="noopener";
+  meta.appendChild(a);
+  foot.appendChild(meta);
+  var c=el("div","count tn");foot.appendChild(c);
+  box.appendChild(foot);
+  function tick(){
+    var ms=D-new Date();
+    c.innerHTML="";
+    if(ms<=0){c.appendChild(el("span","tag hot","Aftrap!"));return}
+    var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+    [[d,"dagen"],[h,"uur"],[m,"min"]].forEach(function(x){
+      var s=el("div");s.appendChild(el("b","",String(x[0])));s.appendChild(el("small","",x[1]));c.appendChild(s);
+    });
+  }
+  tick();setInterval(tick,30000);
+})();
+
+/* seizoensbalk */
+(function(){
+  var s=document.getElementById("season");
+  var l=el("div","l");
+  l.appendChild(el("span","","Seizoen"));
+  l.appendChild(el("span","tn",done.length+" van "+all.length+" wedstrijden gespeeld"));
+  s.appendChild(l);
+  var bar=el("div","bar");var i=el("i");i.style.width=Math.round(done.length/all.length*100)+"%";
+  bar.appendChild(i);s.appendChild(bar);
+})();
+
+/* programma */
+var filter="alle";
+function drawMatches(){
+  var host=document.getElementById("matches");host.innerHTML="";
+  var list=all.filter(function(m){return filter==="alle"||(filter==="komend"?!played(m):played(m))});
+  if(!list.length){host.appendChild(el("p","legend","Geen wedstrijden in deze lijst."));return}
+  var ul=null,last="";
+  list.forEach(function(m){
+    var D=dt(m),key=D.getFullYear()+"-"+D.getMonth();
+    if(key!==last){
+      last=key;
+      host.appendChild(el("h4","month",MONTHS[D.getMonth()]+" "+D.getFullYear()));
+      ul=el("ul","matches");host.appendChild(ul);
+    }
+    var li=el("li","m"+(m===upcoming[0]?" nextup":""));
+    var dd=el("div","dd");dd.appendChild(el("b","tn",String(D.getDate())));dd.appendChild(el("small","",MS[D.getMonth()]));
+    var t=el("div","tms");
+    t.appendChild(el("div",m.home===US?"us":"",m.home));
+    t.appendChild(el("div",m.away===US?"us":"",m.away));
+    t.appendChild(el("div","hall",DAYS[D.getDay()]+" · "+m.hall));
+    var r=el("div","rt tn");
+    if(played(m)){
+      var x=result(m);
+      r.appendChild(el("div","sc",m.hs+" – "+m.as));
+      r.appendChild(el("span","res "+x,x==="w"?"Winst":x==="g"?"Gelijk":"Verlies"));
+    }else{
+      r.appendChild(el("div","tm2",m.t));
+      r.appendChild(el("span","res h",m.home===US?"Thuis":"Uit"));
+    }
+    li.appendChild(dd);li.appendChild(t);li.appendChild(r);ul.appendChild(li);
+  });
+}
+document.getElementById("filters").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;filter=b.dataset.f;
+  this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+  drawMatches();
+});
+
+/* stand */
+function drawTable(){
+  var t=document.getElementById("table");
+  t.innerHTML="<thead><tr><th>#</th><th>Ploeg</th><th>GS</th><th>W</th><th>G</th><th>V</th><th>DS</th><th>Ptn</th></tr></thead>";
+  var tb=document.createElement("tbody");
+  rows.forEach(function(r,i){
+    var tr=document.createElement("tr");if(r.name===US)tr.className="us";
+    [i+1,r.name,r.gs,r.w,r.g,r.v,sgn(r.ds),r.pts].forEach(function(v,j){
+      var td=el("td",j===7?"pts tn":j===1?"":"tn",String(v));tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+}
+
+/* selectie */
+function drawSquad(){
+  var s=document.getElementById("squad");
+  if(!PLAYERS.length){
+    var e=el("div","empty");e.style.gridColumn="1 / -1";
+    e.appendChild(el("b","","De selectie volgt"));
+    e.appendChild(document.createTextNode("Spelers, rugnummers en topscorers verschijnen hier zodra ze zijn toegevoegd."));
+    s.appendChild(e);
+    document.getElementById("sc-h").hidden=true;document.getElementById("sc-w").hidden=true;return;
+  }
+  PLAYERS.forEach(function(p){
+    var c=el("div","p");
+    c.appendChild(el("div","n tn",String(p.nr)));
+    c.appendChild(el("div","nm",p.name));
+    c.appendChild(el("div","ps",p.m+(p.m===1?" wedstrijd":" wedstrijden")));
+    var st=el("div","st tn");
+    var g=el("span");g.innerHTML="<b>"+p.g+"</b> goals";
+    var a=el("span");a.innerHTML="<b>"+p.a+"</b> assists";
+    st.appendChild(g);st.appendChild(a);c.appendChild(st);s.appendChild(c);
+  });
+  var top=PLAYERS.slice().sort(function(a,b){return b.g-a.g||b.a-a.a}).slice(0,5);
+  var t=document.getElementById("scorers");
+  t.innerHTML="<thead><tr><th>#</th><th>Speler</th><th>GS</th><th>Goals</th><th>Assists</th></tr></thead>";
+  var tb=document.createElement("tbody");
+  top.forEach(function(p,i){
+    var tr=document.createElement("tr");
+    [i+1,p.name,p.m,p.g,p.a].forEach(function(v,j){tr.appendChild(el("td",j>1?"tn":"",String(v)))});
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+}
+
+/* tabs met hash */
+var TABS=["programma","stand","selectie"];
+function show(name){
+  if(TABS.indexOf(name)<0)name="programma";
+  TABS.forEach(function(n){
+    document.getElementById(n).hidden=n!==name;
+    document.getElementById("t-"+n).setAttribute("aria-selected",n===name);
+  });
+}
+document.getElementById("tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  try{location.hash=b.dataset.tab}catch(x){}
+  show(b.dataset.tab);
+});
+window.addEventListener("hashchange",function(){show(location.hash.slice(1))});
+
+drawMatches();drawTable();drawSquad();show(location.hash.slice(1));
+</script>
+
+</body></html>
